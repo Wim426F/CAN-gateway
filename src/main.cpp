@@ -55,6 +55,12 @@ void initCanFilters() {
   //Can1.setMBFilter(MB24, 0x310); // Ambient temp and relative time
 
   // Can2 filters (VCU side)
+  // FlexCAN_T4 default: MB0-3 RX std, MB4-7 RX ext, MB8-15 TX. A std ID on an ext
+  // mailbox never matches and setMBFilter() ignores TX mailboxes, so MB4+ never passed.
+  Can2.setMaxMB(32);
+  for (uint8_t i = 0; i < 24; i++) Can2.setMB((FLEXCAN_MAILBOX)i, RX, STD);
+  for (uint8_t i = 24; i < 32; i++) Can2.setMB((FLEXCAN_MAILBOX)i, TX);
+  Can2.setMBFilter(REJECT_ALL);
   Can2.setMBFilter(MB0,  0x0AA); // ABS/DSC info
   Can2.setMBFilter(MB1,  0x0A8); // Brake pedal status
   Can2.setMBFilter(MB2,  0X0A9); // Counter
